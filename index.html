@@ -136,20 +136,23 @@ body.open #menu,body.open #tip{display:none !important}
   /* ---------- เปิดฟอร์มในแอป ---------- */
   var frame = null, current = null, timer = null, menuScroll = 0;
   function loaded() { clearTimeout(timer); $('loading').hidden = true; }
+  // สร้างกรอบใหม่ทุกครั้งที่เปลี่ยนหน้า จะได้ไม่ไปกวนปุ่มย้อนกลับของมือถือ
+  function load(f, hr) {
+    if (frame) frame.remove();
+    frame = document.createElement('iframe');
+    frame.title = f.name;
+    frame.allow = 'web-share; clipboard-write';
+    frame.src = f.url + (hr ? '?page=hr&app=1' : '?app=1');
+    $('loading').hidden = false;
+    clearTimeout(timer);
+    timer = setTimeout(loaded, 25000);
+    $('stage').appendChild(frame);
+    current = f.no + (hr ? 'hr' : '');
+    $('barTitle').textContent = 'บค.' + f.no + ' ' + (hr ? 'สำหรับผู้อนุญาต' : f.name);
+  }
   function openForm(f, push) {
-    if (current !== f.no) {            // ฟอร์มเดิมที่เปิดค้างไว้ ไม่โหลดใหม่ ข้อมูลที่กรอกยังอยู่
-      if (frame) frame.remove();
-      frame = document.createElement('iframe');
-      frame.title = f.name;
-      frame.allow = 'web-share; clipboard-write';
-      frame.src = f.url + '?app=1';
-      $('loading').hidden = false;
-      clearTimeout(timer);
-      timer = setTimeout(loaded, 25000);
-      $('stage').appendChild(frame);
-      current = f.no;
-    }
-    $('barTitle').textContent = 'บค.' + f.no + ' ' + f.name;
+    // ฟอร์มเดิมที่เปิดค้างไว้ ไม่โหลดใหม่ ข้อมูลที่กรอกยังอยู่ (หน้าผู้อนุญาตไม่ค้างไว้)
+    if (current !== String(f.no)) load(f, false);
     if (!document.body.classList.contains('open')) menuScroll = window.scrollY;
     document.body.classList.add('open');
     if (push) history.pushState({ no: f.no }, '', '#bc' + f.no);
@@ -173,7 +176,15 @@ body.open #menu,body.open #tip{display:none !important}
     var f = e.state && byNo(e.state.no);
     if (f) openForm(f, false); else showMenu();
   });
-  window.addEventListener('message', function (e) { if (e.data === 'pr-form-ready') loaded(); });
+  // ข้อความจากฟอร์ม: โหลดเสร็จ / ไปหน้าผู้อนุญาต / กลับหน้าฟอร์ม / กลับหน้าหลัก
+  window.addEventListener('message', function (e) {
+    if (e.data === 'pr-form-ready') return loaded();
+    var f = current && byNo(parseInt(current, 10));
+    if (!f || !document.body.classList.contains('open')) return;
+    if (e.data === 'pr-go-hr') load(f, true);
+    else if (e.data === 'pr-go-form') load(f, false);
+    else if (e.data === 'pr-go-menu') $('back').click();
+  });
 
   var m = location.hash.match(/^#bc(\d+)$/);
   if (m) {
