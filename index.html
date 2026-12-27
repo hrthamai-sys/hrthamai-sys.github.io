@@ -9,34 +9,104 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#2350cd">
+<meta name="theme-color" content="#cde9ff">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#f4f6fb;font-family:-apple-system,BlinkMacSystemFont,"Sukhumvit Set","Noto Sans Thai",sans-serif}
-  #page{position:fixed;top:0;left:0;width:100%;height:100%;border:0}
-  /* หน้ารอโหลด อยู่ใต้ฟอร์ม พอฟอร์มขึ้นจะทับไปเอง */
-  #loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#162a72;font-size:17px;text-align:center;padding:24px}
-  #loading img{width:96px;height:96px;border-radius:22px;box-shadow:0 10px 26px rgba(20,40,120,.25)}
-  #loading i{width:34px;height:34px;border-radius:50%;border:4px solid #d7e0fb;border-top-color:#2350cd;animation:spin .9s linear infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  #tip{display:none;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:460px;margin:0 auto;
-    align-items:center;gap:12px;padding:12px;border-radius:18px;background:#162a72;color:#fff;box-shadow:0 10px 30px rgba(10,20,70,.4)}
-  #tip img{width:52px;height:52px;border-radius:12px;flex:none}
-  #tip div{flex:1;font-size:15px;line-height:1.5}
-  #tip b{color:#ffd96a}
-  #tip button{flex:none;border:0;background:rgba(255,255,255,.16);color:#fff;width:34px;height:34px;border-radius:50%;font-size:20px;line-height:1}
+:root{--ink:#575b8c;--mut:#8a8fb5;--head:#6a6fa3}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Sarabun',-apple-system,BlinkMacSystemFont,"Noto Sans Thai",sans-serif;color:var(--ink);font-size:16px;min-height:100vh;-webkit-tap-highlight-color:transparent;
+  background:radial-gradient(520px 360px at 0% 100%,rgba(230,214,255,.55),transparent 70%),radial-gradient(480px 340px at 100% 80%,rgba(216,243,231,.7),transparent 70%),radial-gradient(520px 300px at 100% 0%,rgba(205,233,255,.6),transparent 70%),#fdf3f2}
+header.top{background:linear-gradient(105deg,#cde9ff 0%,#e6d6ff 55%,#ffd9e7 100%);padding:calc(16px + env(safe-area-inset-top)) 18px 16px;display:flex;align-items:center;gap:14px;border-bottom:1px solid #e3dcf6;box-shadow:0 6px 18px rgba(150,140,200,.2)}
+header.top img{width:64px;height:64px;border-radius:50%;background:#fff;padding:3px;box-shadow:0 2px 8px rgba(130,120,190,.22);flex:none}
+header.top h1{margin:0;font-size:22px;color:#5a5f96;line-height:1.3}
+header.top p{margin:3px 0 0;font-size:14px;color:#7a7fae}
+main{max-width:900px;margin:0 auto;padding:16px 16px 110px}
+.card{background:#fff;border:1px solid #e6defa;border-radius:16px;padding:18px;box-shadow:0 4px 16px rgba(160,150,205,.18)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:4px}
+.head h2{margin:0;font-size:18px;color:var(--head);font-weight:700}
+.hint{font-size:14px;color:var(--mut);margin:4px 0 0}
+.search{width:240px;max-width:100%;min-width:0;font:inherit;color:var(--ink);padding:9px 16px;border:1.5px solid #e1d6f8;border-radius:99px;background:#fff;-webkit-appearance:none;appearance:none}
+.search:focus{outline:2px solid #cdbdf5;border-color:#bba8ee}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:16px}
+a.f{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink);border-radius:16px;padding:14px 16px;border:1px solid;box-shadow:0 4px 14px rgba(150,140,200,.16)}
+a.f:active{transform:scale(.98)}
+a.c0{background:#ffeaf2;border-color:#ffc9dd}
+a.c1{background:#e8f4ff;border-color:#bcdcf7}
+a.c2{background:#eaf9f2;border-color:#bfe6d3}
+a.c3{background:#f3ecff;border-color:#d8c8f7}
+.no{flex:none;min-width:58px;text-align:center;font-weight:700;font-size:15px;color:#4f5486;border-radius:10px;padding:9px 6px;white-space:nowrap}
+a.c0 .no{background:linear-gradient(135deg,#ffd9e7,#f9b7d0)}
+a.c1 .no{background:linear-gradient(135deg,#cde9ff,#a9d2f5)}
+a.c2 .no{background:linear-gradient(135deg,#d8f3e7,#b4e2cc)}
+a.c3 .no{background:linear-gradient(135deg,#e6d6ff,#cdb7f6)}
+.t{font-weight:600;line-height:1.25;color:#505587}
+.d{font-size:13px;color:#7e83ad;margin-top:2px}
+.go{margin-left:auto;font-size:20px;color:#8a8fc0}
+.none{color:var(--mut);padding:14px 2px;text-align:center}
+
+/* หน้าฟอร์ม: แถบ "หน้าหลัก" ด้านบน แล้วฟอร์มเต็มจอ */
+#viewer{display:none;position:fixed;inset:0;flex-direction:column;background:#f4f6fb}
+body.open{overflow:hidden}
+body.open #viewer{display:flex}
+body.open #menu,body.open #tip{display:none !important}
+.bar{flex:none;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:linear-gradient(105deg,#cde9ff 0%,#e6d6ff 55%,#ffd9e7 100%);border-bottom:1px solid #e3dcf6}
+.bar button{flex:none;border:0;background:#fff;color:#4f5486;border-radius:99px;padding:9px 16px 9px 12px;font:700 16px/1.2 'Sarabun',sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(130,120,190,.25)}
+.bar span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:700;color:#5a5f96}
+.stage{position:relative;flex:1;min-height:0}
+.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+#loading{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#f4f6fb;color:#162a72;font-size:17px;text-align:center;padding:24px}
+#loading[hidden]{display:none}
+#loading img{width:96px;height:96px;border-radius:22px;box-shadow:0 10px 26px rgba(20,40,120,.25)}
+#loading i{width:34px;height:34px;border-radius:50%;border:4px solid #d7e0fb;border-top-color:#2350cd;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+#tip{display:none;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:460px;margin:0 auto;
+  align-items:center;gap:12px;padding:12px;border-radius:18px;background:#162a72;color:#fff;box-shadow:0 10px 30px rgba(10,20,70,.4)}
+#tip img{width:52px;height:52px;border-radius:12px;flex:none}
+#tip div{flex:1;font-size:15px;line-height:1.5}
+#tip b{color:#ffd96a}
+#tip button{flex:none;border:0;background:rgba(255,255,255,.16);color:#fff;width:34px;height:34px;border-radius:50%;font-size:20px;line-height:1}
 </style>
 </head>
 <body>
-<div id="loading" aria-live="polite">
-  <img src="icon-192.png" alt="">
-  <i></i>
-  <div>กำลังเปิดแบบฟอร์ม…<br>รอสักครู่นะครับ</div>
+
+<div id="menu">
+  <header class="top">
+    <img src="logo.png" alt="ตราโรงเรียน">
+    <div>
+      <h1>หน้ารวมแบบฟอร์ม บค.</h1>
+      <p>ฝ่ายบริหารงานบุคคล <span style="white-space:nowrap">โรงเรียนท่าใหม่</span> <span style="white-space:nowrap">“พูลสวัสดิ์ราษฎร์นุกูล”</span></p>
+    </div>
+  </header>
+  <main>
+    <div class="card">
+      <div class="head">
+        <h2>เลือกแบบฟอร์มที่ต้องการกรอก</h2>
+        <input type="search" id="q" class="search" placeholder="ค้นหา เช่น ใบลา" autocomplete="off">
+      </div>
+      <div class="hint">แตะที่แบบฟอร์มที่ต้องการเพื่อกรอกข้อมูล</div>
+      <div id="list"></div>
+    </div>
+  </main>
 </div>
-<iframe id="page" title="แบบฟอร์มฝ่ายบุคคล"
-  src="https://script.google.com/macros/s/AKfycbz5LQLdp8K33Cihe2PTVFSXkX7PL8HWIkW_jU1ZNmz8bMf7xd62qTFLTHzWSlbyYEjtcw/exec"></iframe>
+
+<div id="viewer">
+  <div class="bar">
+    <button type="button" id="back">‹ หน้าหลัก</button>
+    <span id="barTitle"></span>
+  </div>
+  <div class="stage" id="stage">
+    <div id="loading" aria-live="polite" hidden>
+      <img src="icon-192.png" alt="">
+      <i></i>
+      <div>กำลังเปิดแบบฟอร์ม…<br>รอสักครู่นะครับ</div>
+    </div>
+  </div>
+</div>
 
 <div id="tip" role="note">
   <img src="icon-192.png" alt="">
@@ -44,9 +114,75 @@
   <button id="tipClose" type="button" aria-label="ปิด">×</button>
 </div>
 
+<script src="forms.js?v=1"></script>
 <script>
 (function () {
-  // แนะนำวิธีเพิ่มไอคอน เฉพาะตอนเปิดในเบราว์เซอร์บนมือถือ (เปิดจากไอคอนแล้วจะไม่ขึ้น)
+  var forms = window.FORMS || [];
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function byNo(no) { return forms.filter(function (f) { return f.no === Number(no); })[0]; }
+
+  /* ---------- เมนู ---------- */
+  function render() {
+    var q = $('q').value.trim().toLowerCase().replace(/\s+/g, '');
+    var hit = forms.filter(function (f) { return !q || ('บค.' + f.no + f.name + f.desc).toLowerCase().replace(/\s+/g, '').indexOf(q) >= 0; });
+    $('list').innerHTML = hit.length ? '<div class="grid">' + hit.map(function (f) {
+      return '<a class="f c' + (forms.indexOf(f) % 4) + '" href="' + esc(f.url) + '" data-no="' + f.no + '"><span class="no">บค.' + f.no + '</span><span><div class="t">' + esc(f.name) + '</div>' + (f.desc ? '<div class="d">' + esc(f.desc) + '</div>' : '') + '</span><span class="go">›</span></a>';
+    }).join('') + '</div>' : '<div class="none">ไม่พบแบบฟอร์มที่ค้นหา</div>';
+  }
+  $('q').addEventListener('input', render);
+  render();
+
+  /* ---------- เปิดฟอร์มในแอป ---------- */
+  var frame = null, current = null, timer = null, menuScroll = 0;
+  function loaded() { clearTimeout(timer); $('loading').hidden = true; }
+  function openForm(f, push) {
+    if (current !== f.no) {            // ฟอร์มเดิมที่เปิดค้างไว้ ไม่โหลดใหม่ ข้อมูลที่กรอกยังอยู่
+      if (frame) frame.remove();
+      frame = document.createElement('iframe');
+      frame.title = f.name;
+      frame.allow = 'web-share; clipboard-write';
+      frame.src = f.url + '?app=1';
+      $('loading').hidden = false;
+      clearTimeout(timer);
+      timer = setTimeout(loaded, 25000);
+      $('stage').appendChild(frame);
+      current = f.no;
+    }
+    $('barTitle').textContent = 'บค.' + f.no + ' ' + f.name;
+    if (!document.body.classList.contains('open')) menuScroll = window.scrollY;
+    document.body.classList.add('open');
+    if (push) history.pushState({ no: f.no }, '', '#bc' + f.no);
+  }
+  function showMenu() {
+    document.body.classList.remove('open');
+    window.scrollTo(0, menuScroll);
+  }
+  $('list').addEventListener('click', function (e) {
+    var a = e.target.closest('a.f');
+    var f = a && byNo(a.getAttribute('data-no'));
+    if (!f || !f.app) return;          // ฟอร์มที่ยังไม่ได้ปรับ เปิดแบบเดิม
+    e.preventDefault();
+    openForm(f, true);
+  });
+  $('back').onclick = function () {
+    if (history.state && history.state.no) history.back();
+    else showMenu();
+  };
+  window.addEventListener('popstate', function (e) {
+    var f = e.state && byNo(e.state.no);
+    if (f) openForm(f, false); else showMenu();
+  });
+  window.addEventListener('message', function (e) { if (e.data === 'pr-form-ready') loaded(); });
+
+  var m = location.hash.match(/^#bc(\d+)$/);
+  if (m) {
+    var start = byNo(m[1]);
+    history.replaceState(null, '', location.pathname + location.search);
+    if (start && start.app) openForm(start, true);
+  }
+
+  /* ---------- แนะนำวิธีเพิ่มไอคอน เฉพาะตอนเปิดในเบราว์เซอร์บนมือถือ ---------- */
   var standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
   if (standalone) return;
   var ua = navigator.userAgent;
@@ -60,11 +196,10 @@
   else if (ios) text = 'เพิ่มไอคอนบนหน้าจอ: กดปุ่ม <b>แชร์</b> แล้วเลือก <b>เพิ่มไปยังหน้าจอโฮม</b>';
   else text = 'เพิ่มไอคอนบนหน้าจอ: กดเมนู <b>⋮</b> แล้วเลือก <b>เพิ่มลงในหน้าจอหลัก</b>';
 
-  var tip = document.getElementById('tip');
-  document.getElementById('tipText').innerHTML = text;
-  tip.style.display = 'flex';
-  document.getElementById('tipClose').onclick = function () {
-    tip.style.display = 'none';
+  $('tipText').innerHTML = text;
+  $('tip').style.display = 'flex';
+  $('tipClose').onclick = function () {
+    $('tip').style.display = 'none';
     try { localStorage.setItem('tipClosed', '1'); } catch (e) {}
   };
 })();
