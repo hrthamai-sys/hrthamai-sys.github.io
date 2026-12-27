@@ -47,6 +47,8 @@ a.c3 .no{background:linear-gradient(135deg,#e6d6ff,#cdb7f6)}
 .d{font-size:13px;color:#7e83ad;margin-top:2px}
 .go{margin-left:auto;font-size:20px;color:#8a8fc0}
 .none{color:var(--mut);padding:14px 2px;text-align:center}
+.hrbtn{display:block;width:100%;margin-top:18px;border:1.5px solid #f3b9cf;border-radius:99px;padding:15px 12px;background:#f8d7e4;color:#8f2f58;font:700 17px/1.3 'Sarabun',sans-serif;white-space:nowrap;box-shadow:0 4px 12px rgba(190,100,140,.18)}
+.hrbtn:active{transform:scale(.98)}
 
 /* หน้าฟอร์ม: แถบ "หน้าหลัก" ด้านบน แล้วฟอร์มเต็มจอ */
 #viewer{display:none;position:fixed;inset:0;flex-direction:column;background:#f4f6fb}
@@ -85,11 +87,12 @@ body.open #menu,body.open #tip{display:none !important}
   <main>
     <div class="card">
       <div class="head">
-        <h2>เลือกแบบฟอร์มที่ต้องการกรอก</h2>
+        <h2 id="title">เลือกแบบฟอร์มที่ต้องการกรอก</h2>
         <input type="search" id="q" class="search" placeholder="ค้นหา เช่น ใบลา" autocomplete="off">
       </div>
-      <div class="hint">แตะที่แบบฟอร์มที่ต้องการเพื่อกรอกข้อมูล</div>
+      <div class="hint" id="hint">แตะที่แบบฟอร์มที่ต้องการเพื่อกรอกข้อมูล</div>
       <div id="list"></div>
+      <button type="button" id="mode" class="hrbtn">🔒 สำหรับฝ่ายบุคคล / ผู้บริหาร</button>
     </div>
   </main>
 </div>
@@ -122,13 +125,23 @@ body.open #menu,body.open #tip{display:none !important}
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function byNo(no) { return forms.filter(function (f) { return f.no === Number(no); })[0]; }
 
-  /* ---------- เมนู ---------- */
+  /* ---------- เมนู (หน้าครู และช่องฝ่ายบุคคล) ---------- */
+  var hrMode = false;
   function render() {
     var q = $('q').value.trim().toLowerCase().replace(/\s+/g, '');
     var hit = forms.filter(function (f) { return !q || ('บค.' + f.no + f.name + f.desc).toLowerCase().replace(/\s+/g, '').indexOf(q) >= 0; });
     $('list').innerHTML = hit.length ? '<div class="grid">' + hit.map(function (f) {
-      return '<a class="f c' + (forms.indexOf(f) % 4) + '" href="' + esc(f.url) + '" data-no="' + f.no + '"><span class="no">บค.' + f.no + '</span><span><div class="t">' + esc(f.name) + '</div>' + (f.desc ? '<div class="d">' + esc(f.desc) + '</div>' : '') + '</span><span class="go">›</span></a>';
+      var desc = hrMode ? 'ตรวจ พิจารณา และรับเอกสารที่เซ็นแล้ว' : f.desc;
+      return '<a class="f c' + (forms.indexOf(f) % 4) + '" href="' + esc(f.url + (hrMode ? '?page=hr' : '')) + '" data-no="' + f.no + '"><span class="no">บค.' + f.no + '</span><span><div class="t">' + esc(f.name) + '</div>' + (desc ? '<div class="d">' + esc(desc) + '</div>' : '') + '</span><span class="go">›</span></a>';
     }).join('') + '</div>' : '<div class="none">ไม่พบแบบฟอร์มที่ค้นหา</div>';
+  }
+  function setMode(hr) {
+    hrMode = hr;
+    $('title').textContent = hr ? 'สำหรับฝ่ายบุคคล / ผู้บริหาร' : 'เลือกแบบฟอร์มที่ต้องการกรอก';
+    $('hint').textContent = hr ? 'แตะแบบฟอร์มที่ต้องการพิจารณา (ต้องใส่รหัสผ่าน)' : 'แตะที่แบบฟอร์มที่ต้องการเพื่อกรอกข้อมูล';
+    $('mode').textContent = hr ? '‹ กลับหน้าเลือกแบบฟอร์ม' : '🔒 สำหรับฝ่ายบุคคล / ผู้บริหาร';
+    $('q').value = '';
+    render();
   }
   $('q').addEventListener('input', render);
   render();
@@ -150,15 +163,27 @@ body.open #menu,body.open #tip{display:none !important}
     current = f.no + (hr ? 'hr' : '');
     $('barTitle').textContent = 'บค.' + f.no + ' ' + (hr ? 'สำหรับผู้อนุญาต' : f.name);
   }
-  function openForm(f, push) {
-    // ฟอร์มเดิมที่เปิดค้างไว้ ไม่โหลดใหม่ ข้อมูลที่กรอกยังอยู่ (หน้าผู้อนุญาตไม่ค้างไว้)
-    if (current !== String(f.no)) load(f, false);
+  function show(push, state, hash) {
     if (!document.body.classList.contains('open')) menuScroll = window.scrollY;
     document.body.classList.add('open');
-    if (push) history.pushState({ no: f.no }, '', '#bc' + f.no);
+    $('back').textContent = state.hr ? '‹ กลับ' : '‹ หน้าหลัก';
+    if (push) history.pushState(state, '', hash);
   }
-  function showMenu() {
+  function openForm(f, push) {
+    // ฟอร์มเดิมที่เปิดค้างไว้ ไม่โหลดใหม่ ข้อมูลที่กรอกยังอยู่
+    if (current !== String(f.no)) load(f, false);
+    show(push, { no: f.no }, '#bc' + f.no);
+  }
+  function openHr(f, push) {
+    // ระหว่างอยู่ในช่องฝ่ายบุคคล เปิดหน้าเดิมซ้ำไม่ต้องใส่รหัสใหม่
+    if (current !== f.no + 'hr') load(f, true);
+    show(push, { no: f.no, hr: true }, '#hr-bc' + f.no);
+  }
+  function showMenu(hr) {
     document.body.classList.remove('open');
+    if (hr !== hrMode) setMode(hr);
+    // ออกจากช่องฝ่ายบุคคลแล้ว ทิ้งหน้าที่เข้าระบบค้างไว้
+    if (!hr && /hr$/.test(current || '')) { frame.remove(); frame = current = null; }
     window.scrollTo(0, menuScroll);
   }
   $('list').addEventListener('click', function (e) {
@@ -166,15 +191,25 @@ body.open #menu,body.open #tip{display:none !important}
     var f = a && byNo(a.getAttribute('data-no'));
     if (!f || !f.app) return;          // ฟอร์มที่ยังไม่ได้ปรับ เปิดแบบเดิม
     e.preventDefault();
-    openForm(f, true);
+    if (hrMode) openHr(f, true); else openForm(f, true);
   });
+  $('mode').onclick = function () {
+    if (!hrMode) {
+      setMode(true);
+      history.pushState({ hr: true }, '', '#hr');
+      window.scrollTo(0, 0);
+    } else if (history.state && history.state.hr) history.back();
+    else showMenu(false);
+  };
   $('back').onclick = function () {
     if (history.state && history.state.no) history.back();
-    else showMenu();
+    else showMenu(hrMode);
   };
   window.addEventListener('popstate', function (e) {
-    var f = e.state && byNo(e.state.no);
-    if (f) openForm(f, false); else showMenu();
+    var s = e.state || {};
+    var f = s.no && byNo(s.no);
+    if (!f) return showMenu(!!s.hr);
+    if (s.hr) { if (!hrMode) setMode(true); openHr(f, false); } else openForm(f, false);
   });
   // ข้อความจากฟอร์ม: โหลดเสร็จ / ไปหน้าผู้อนุญาต / กลับหน้าฟอร์ม / กลับหน้าหลัก
   window.addEventListener('message', function (e) {
@@ -186,11 +221,13 @@ body.open #menu,body.open #tip{display:none !important}
     else if (e.data === 'pr-go-menu') $('back').click();
   });
 
-  var m = location.hash.match(/^#bc(\d+)$/);
+  // เปิดด้วยลิงก์ตรง: #bc1 = ฟอร์ม, #hr = ช่องฝ่ายบุคคล, #hr-bc1 = หน้าผู้อนุญาต
+  var m = location.hash.match(/^#(hr-)?bc(\d+)$/), toHr = location.hash === '#hr' || !!(m && m[1]);
+  history.replaceState(null, '', location.pathname + location.search);
+  if (toHr) { setMode(true); history.pushState({ hr: true }, '', '#hr'); }
   if (m) {
-    var start = byNo(m[1]);
-    history.replaceState(null, '', location.pathname + location.search);
-    if (start && start.app) openForm(start, true);
+    var start = byNo(m[2]);
+    if (start && start.app) (m[1] ? openHr : openForm)(start, true);
   }
 
   /* ---------- แนะนำวิธีเพิ่มไอคอน เฉพาะตอนเปิดในเบราว์เซอร์บนมือถือ ---------- */
