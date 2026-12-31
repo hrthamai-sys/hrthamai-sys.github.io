@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#cde9ff">
+<meta name="theme-color" content="#cde7fb">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -64,6 +64,11 @@ body.open #menu{display:none !important}
 .bar{flex:none;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:linear-gradient(105deg,#cde9ff 0%,#e6d6ff 55%,#ffd9e7 100%);border-bottom:1px solid #e3dcf6}
 .bar button{flex:none;border:0;background:#fff;color:#4f5486;border-radius:99px;padding:9px 16px 9px 12px;font:700 16px/1.2 'Sarabun',sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(130,120,190,.25)}
 .bar span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:700;color:#5a5f96}
+.bar[data-kind="form"]{background:#cde7fb;border-bottom:0}
+.bar[data-kind="form"] button,.bar[data-kind="form"] span{color:#14498a}
+.bar[data-kind="admin"]{border-bottom:0}
+.bar #cfg{margin-left:auto;font-size:15px;padding:9px 12px}
+.bar #cfg[hidden]{display:none}
 .stage{position:relative;flex:1;min-height:0}
 .stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
 #loading{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#f4f6fb;color:#162a72;font-size:17px;text-align:center;padding:24px}
@@ -105,6 +110,7 @@ body.open #menu{display:none !important}
   <div class="bar">
     <button type="button" id="back">‹ หน้าหลัก</button>
     <span id="barTitle"></span>
+    <button type="button" id="cfg" hidden>⚙️ ตั้งค่าระบบ</button>
   </div>
   <div class="stage" id="stage">
     <div id="loading" aria-live="polite" hidden>
@@ -186,10 +192,15 @@ body.open #menu{display:none !important}
     Object.keys(pages).forEach(function (k) { pages[k].el.style.display = k === slot ? '' : 'none'; });
     $('loading').hidden = pages[slot].ready;
     $('barTitle').textContent = pages[slot].title;
+    document.querySelector('.bar').dataset.kind = slot === 'hr' ? 'form' : slot;
+    $('cfg').hidden = slot !== 'center';   // ปุ่มตั้งค่าในหน้าผู้บริหาร
     if (!document.body.classList.contains('open')) menuScroll = window.scrollY;
     document.body.classList.add('open');
   }
-  function label() { $('back').textContent = history.state && history.state.v === 'hr' && active !== 'center' ? '‹ กลับ' : '‹ หน้าหลัก'; }
+  function label() {
+    var st = history.state || {};
+    $('back').textContent = (st.v === 'hr' && active !== 'center') || (st.v === 'admin' && st.from === 'center') ? '‹ กลับ' : '‹ หน้าหลัก';
+  }
 
   function openForm(f, push) {
     // ฟอร์มเดิมที่เปิดค้างไว้ ไม่โหลดใหม่ ข้อมูลที่กรอกยังอยู่
@@ -205,9 +216,10 @@ body.open #menu{display:none !important}
     label();
   }
   function openAdmin(push) {
+    var from = active === 'center' ? 'center' : '';
     if (!pages.admin) load('admin', 0, 'ตั้งค่าระบบ', CENTER_URL + '?page=admin&app=1');
     view('admin');
-    if (push) history.pushState({ v: 'admin' }, '', '#admin');
+    if (push) history.pushState({ v: 'admin', from: from }, '', '#admin');
     label();
   }
   function openHr(f, q, push) {
@@ -218,9 +230,9 @@ body.open #menu{display:none !important}
   }
   // กลับจากหน้าพิจารณามาหน้ารวม แล้วอัปเดตรายการ
   function toCenter() {
-    var fresh = !pages.center, decided = !!pages.hr;
+    var fresh = !pages.center, decided = !!pages.hr || !!pages.admin;
     openCenter(false);
-    drop('hr');
+    drop('hr'); drop('admin');   // ออกจากหน้าตั้งค่าแล้ว ออกจากระบบแอดมินด้วย
     if (!fresh && decided && center) center.win.postMessage('pr-refresh', center.origin);
   }
   function showMenu() {
@@ -245,6 +257,7 @@ body.open #menu{display:none !important}
   });
   $('mode').onclick = function () { openCenter(true); };
   $('admin').onclick = function () { openAdmin(true); };
+  $('cfg').onclick = function () { openAdmin(true); };
   $('back').onclick = function () { if (history.state && history.state.v) history.back(); else showMenu(); };
   window.addEventListener('popstate', function (e) {
     var s = e.state || {};
